@@ -1,0 +1,37 @@
+{
+  "name": "Status Gizi Anak by @dokrifqi",
+  "short_name": "Status Gizi",
+  "description": "Interpretasi status gizi anak: WHO 2006, CDC 2000, Fenton 2025.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#62c8ee",
+  "theme_color": "#0e2a3b",
+  "lang": "id",
+  "categories": [
+    "medical",
+    "health"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
