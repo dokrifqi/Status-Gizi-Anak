@@ -15,6 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="app-version" content="73c717eb89">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <script src="jspdf.min.js"></script>
@@ -66,6 +67,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 #form{padding:12px;gap:10px}#form .grid{gap:8px 10px}#form label.f,#form .f{font-size:.76rem;gap:3px}#form input,#form select{padding:6px 9px;font-size:.92rem;min-height:36px}#form .unit input{padding-right:34px}#form .unit span{right:8px;font-size:.72rem}#form .chk{font-size:.8rem}#form .chk input{min-height:0}#form .garow .unit{width:84px}#form .ga-chips button{padding:3px 9px}
 .seg button{padding:7px 2px;font-size:.8rem;white-space:nowrap}.btn{padding:8px 14px}.sample{font-size:.66rem}}
 .f.ga{display:flex;flex-direction:column;gap:3px;font-size:.84rem;font-weight:600}.f.ga small{font-weight:400;color:var(--muted)}
+.birth{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.birth summary{cursor:pointer;font-weight:600;font-size:.84rem}.birth summary small{font-weight:400;color:var(--muted)}.birthrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-top:8px}
+.bcls{border-collapse:collapse;width:100%;max-width:520px;font-size:.84rem}.bcls th,.bcls td{border:1px solid var(--line-strong);padding:7px 8px;text-align:center}.bcls th:first-child,.bcls td:first-child{text-align:left}.bcls td.mk{font-weight:800;font-size:1.05rem}.bcls tr.lga td:first-child{background:var(--info-bg)}.bcls tr.aga td:first-child{background:var(--ok-bg)}.bcls tr.sga td:first-child{background:var(--warn-bg)}.bcls .x{color:var(--bad)}
 .garow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.garow .unit{width:92px}
 .chk.edm{align-self:end;padding-bottom:8px;font-size:.82rem}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left;min-height:38px}
@@ -196,6 +199,7 @@ table.rek .rk-vals{font-family:var(--f-mono);font-size:.8rem}
  table.rek tr:last-child{border-bottom:0}table.rek td{border:0;padding:0}
  table.rek .rk-p{grid-area:nm}table.rek .rk-date{grid-area:dt;text-align:right}table.rek .rk-d{grid-area:vl}table.rek .rk-r{grid-area:rs}table.rek .rk-act{grid-area:ac;margin-top:6px}
 }
+.frwrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.frwrap svg{display:block;width:100%;height:auto}
 .handout .hogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 .handout .hogrid .full{grid-column:1/-1}
 .handout textarea{resize:vertical;min-height:58px;font:inherit}
@@ -240,6 +244,10 @@ table.rek .rk-vals{font-family:var(--f-mono);font-size:.8rem}
           <div class="ga-chips"><button type="button" data-ga="40">Aterm</button><button type="button" data-ga="34">34</button><button type="button" data-ga="32">32</button><button type="button" data-ga="28">28</button></div>
         </div>
       </div>
+      <details class="f full birth" id="birthDet"><summary>Ukuran lahir <small>opsional: klasifikasi SGA/AGA/LGA</small></summary><div class="birthrow">
+        <label class="f">BB lahir<div class="unit"><input id="bbl" type="number" step="1" min="300" max="6500" inputmode="decimal"><span>g</span></div></label>
+        <label class="f">PB lahir<div class="unit"><input id="pbl" type="number" step="0.1" min="20" max="65" inputmode="decimal"><span>cm</span></div></label>
+        <label class="f">LK lahir<div class="unit"><input id="lkl" type="number" step="0.1" min="15" max="45" inputmode="decimal"><span>cm</span></div></label></div></details>
       <label class="f">Berat badan<div class="unit"><input id="bb" type="number" step="0.01" min="0.3" max="200" inputmode="decimal"><span>kg</span></div></label>
       <label class="f">PB / TB<div class="unit"><input id="tb" type="number" step="0.1" min="20" max="220" inputmode="decimal"><span>cm</span></div></label>
       <label class="f"><span>Lingkar kepala <small>opsional</small></span><div class="unit"><input id="lk" type="number" step="0.1" min="15" max="70" inputmode="decimal"><span>cm</span></div></label>
@@ -248,6 +256,7 @@ table.rek .rk-vals{font-family:var(--f-mono);font-size:.8rem}
         <select id="cara"><option value="auto">Sesuai usia</option><option value="berbaring">Berbaring</option><option value="berdiri">Berdiri</option></select>
       </label>
       <label class="chk edm"><input id="edema" type="checkbox"> Edema bilateral</label>
+      <label class="chk edm"><input id="organo" type="checkbox"> Organomegali</label>
     </div>
     <div class="btns"><button class="btn" type="submit">Hitung</button><button class="btn ghost" type="button" id="reset">Kosongkan</button><p class="hint" id="err" role="alert"></p></div>
   </form>
@@ -332,6 +341,38 @@ const cat={
   fenton:(p,atBirth)=>p<10?C(atBirth?'KMK / SGA (< P10)':'< P10 (pantau laju pertumbuhan)','warn'):p>90?C(atBirth?'BMK / LGA (> P90)':'> P90','info'):C(atBirth?'SMK / AGA':'Sesuai (P10–P90)','ok'),
 };
 const rank={ok:0,info:1,warn:2,bad:3};
+// Frisancho 1981 (NHANES I, kulit putih AS): median LiLA (mm) per kelompok usia 1-1,9 ... 18-18,9, 19-24,9 tahun
+const CHART_DIR='';
+const FRISP={male:[[142,146,150,159,170,176,183],[141,145,153,162,170,178,185],[150,153,160,167,175,184,190],[149,154,162,171,180,186,192],[153,160,167,175,185,195,204],[155,159,167,179,188,209,228],[162,167,177,187,201,223,230],[162,170,177,190,202,220,245],[175,178,187,200,217,249,257],[181,184,196,210,231,262,274],[186,190,202,223,244,261,280],[193,200,214,232,254,282,303],[194,211,228,247,263,286,301],[220,226,237,253,283,303,322],[222,229,244,264,284,311,320],[244,248,262,278,303,324,343],[246,253,267,285,308,336,347],[245,260,276,297,321,353,379],[262,272,288,308,331,355,372]],
+female:[[138,142,148,156,164,172,177],[142,145,152,160,167,176,184],[143,150,158,167,175,183,189],[149,154,160,169,177,184,191],[153,157,165,175,185,203,211],[156,162,170,176,187,204,211],[164,167,174,183,199,216,231],[168,172,183,195,214,247,261],[178,182,194,211,224,251,260],[174,182,193,210,228,251,265],[185,194,208,224,248,276,303],[194,203,216,237,256,282,294],[202,211,223,243,271,301,338],[214,223,237,252,272,304,322],[208,221,239,254,279,300,322],[218,224,241,258,283,318,334],[220,227,241,264,295,324,350],[222,227,247,258,281,312,325],[221,230,247,265,290,319,345]]};
+// geometri gambar tabel (piksel gambar): y baris pertama, jarak antarbaris, x kolom persentil LiLA 5..95
+const FRIS_G={male:{w:1118,h:1143,y0:331,step:32.22,xs:[161,231,299,370,440,509,579]},female:{w:1118,h:1162,y0:324,step:32.22,xs:[158,226,302,379,449,517,586]}};
+const FRIS_P=[5,10,25,50,75,90,95];
+function frisancho(ageY,sx,lila){if(!lila||ageY<1)return null;const i=Math.min(18,Math.floor(ageY)-1),row=FRISP[sx][i],med=row[3]/10,mm=Math.round(lila*100)/10,pct=lila/med*100;
+  const cat=pct>90?C('Gizi baik','ok'):pct>80?C('Gizi kurang (ringan)','warn'):pct>70?C('Gizi kurang (sedang)','warn'):C('Gizi buruk','bad');
+  let band=mm<row[0]?'< P5':mm>row[6]?'> P95':'';if(!band)for(let j=0;j<6;j++)if(mm>=row[j]&&mm<=row[j+1]){band=`P${FRIS_P[j]}–P${FRIS_P[j+1]}`;break}
+  return {i,sx,row,mm,med,pct,cat,band,age:i===18?'19-24,9':`${i+1}-${i+1},9`}}
+function frisX(F){const xs=FRIS_G[F.sx].xs,r=F.row,v=F.mm;
+  if(v<=r[0])return Math.max(xs[0]-40,xs[0]-(r[0]-v)/((r[1]-r[0])||1)*(xs[1]-xs[0]));
+  if(v>=r[6])return Math.min(xs[6]+30,xs[6]+(v-r[6])/((r[6]-r[5])||1)*(xs[6]-xs[5]));
+  for(let j=0;j<6;j++)if(v<=r[j+1])return xs[j]+(v-r[j])/((r[j+1]-r[j])||1)*(xs[j+1]-xs[j])}
+function frisGeo(F){const g=FRIS_G[F.sx],y=g.y0+F.i*g.step,x=frisX(F);return {g,y,x,label:`LiLA ${f1(F.mm/10)} cm · ${F.band}`}}
+function frisPanelHtml(r){if(!r.fris)return '';const F=r.fris,{g,y,x,label}=frisGeo(F),pw=label.length*13+30;
+  return `<div class="panel fris"><div class="chead"><h2>Tabel Frisancho: LiLA</h2></div><p class="hint" style="margin:2px 0 8px">Baris usia ${F.age} tahun disorot dan titik merah menandai LiLA pasien (${F.mm} mm). Persentil LiLA dalam mm, Frisancho 1981 (NHANES I).</p>
+  <div class="frwrap"><svg viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="Tabel Frisancho dengan baris usia pasien disorot"><image href="${CHART_DIR}frisancho-${F.sx}.webp" x="0" y="0" width="${g.w}" height="${g.h}"/>
+  <rect x="10" y="${y-17}" width="${g.w-20}" height="34" rx="5" fill="rgba(255,205,0,.28)" stroke="#d4282a" stroke-width="2.5"/>
+  <circle cx="${x}" cy="${y}" r="10" fill="#d4282a" stroke="#fff" stroke-width="3"/>
+</svg></div>
+  <div class="dlrow"><button type="button" class="btn small ghost" id="frDl">Unduh gambar ini</button><span class="hint" id="frSt" role="status"></span></div></div>`}
+async function frisCanvas(F,maxW){const {g,y,x,label}=frisGeo(F),img=await loadImg(`${CHART_DIR}frisancho-${F.sx}.webp`),sc=Math.min(1,(maxW||g.w)/g.w),cv=document.createElement('canvas');cv.width=Math.round(g.w*sc);cv.height=Math.round(g.h*sc);
+  const c=cv.getContext('2d');c.scale(sc,sc);c.fillStyle='#fff';c.fillRect(0,0,g.w,g.h);c.drawImage(img,0,0,g.w,g.h);
+  c.fillStyle='rgba(255,205,0,.28)';c.strokeStyle='#d4282a';c.lineWidth=2.5;c.beginPath();c.roundRect(10,y-17,g.w-20,34,5);c.fill();c.stroke();
+  c.fillStyle='#d4282a';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,10,0,Math.PI*2);c.fill();c.stroke();return cv}
+const frisBlob=async F=>{const cv=await frisCanvas(F,1400);return new Promise(ok=>cv.toBlob(ok,'image/png'))};
+const unrelWhy=inp=>[inp.edema?'edema bilateral':'',inp.organo?'organomegali':''].filter(Boolean).join(' dan ');
+function frisNote(inp,FR,ageY){return `${unrelWhy(inp)[0].toUpperCase()+unrelWhy(inp).slice(1)}: BB tidak andal, jadi BB/U, BB/TB, IMT/U dan % BB ideal ditandai tidak andal. Derajat gizi dinilai dari % LiLA terhadap median Frisancho (NHANES I, usia 1–19 tahun): > 90% baik; > 80–90% kurang (ringan); > 70–80% kurang (sedang); ≤ 70% buruk.`+(!inp.lila?' Isi LiLA agar derajat dapat dinilai.':ageY<1?' Median Frisancho tersedia mulai usia 1 tahun.':'')}
+function markUnrel(rows,FR,inp){rows.forEach(r=>{if(['bbu','bbtb','imtu','waterlow'].includes(r.key)&&!/^Tidak dipakai/.test(r.cat.label))r.cat=C(r.cat.label+' · BB tidak andal','info')});
+  if(FR)rows.unshift({key:'frisancho',label:'LiLA/median (Frisancho)',val:`${f1(inp.lila)} / ${f1(FR.med)} cm`,z:null,p:null,cat:C(`${FR.cat.label} (${f1(FR.pct)}%)`,FR.cat.tone)})}
 
 // ---------- age ----------
 function daysBetween(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)}
@@ -344,22 +385,69 @@ function fp(p){if(p<0.1)return '<0,1';if(p>99.9)return '>99,9';return p<10||p>90
 // ---------- kebutuhan cairan dan kalori ----------
 // Cairan: Holliday-Segar (BB aktual). Kalori: kkal/kgBB menurut usia x BB ideal (BB/TB median WHO atau BBI Waterlow CDC).
 function fluidML(w){const f=w<=10?w*100:w<=20?1000+(w-10)*50:1500+(w-20)*20;return Math.round(Math.min(f,2400)/10)*10}
-function kcalFactor(ageY,sx){const m=ageY*12;
-  if(m<6)return 120;if(m<12)return 100;if(ageY<4)return 100;if(ageY<7)return 90;if(ageY<11)return 70;
-  if(ageY<15)return sx==='male'?55:47;if(ageY<19)return sx==='male'?45:40;return sx==='male'?40:38}
+// Tabel 3 RDA bayi dan anak: [usia min th, usia maks th, kelamin, kkal/kgBB, protein g/kgBB, cairan ml/kgBB min, maks, label]
+const RDA3=[[0,.5,null,108,2.2,140,160,'0–0,5 th'],[.5,1,null,98,1.5,125,145,'0,5–1 th'],[1,4,null,102,1.23,112,125,'1–3 th'],[4,7,null,90,1.2,90,110,'4–6 th'],[7,11,null,70,1.0,70,85,'7–10 th'],
+ [11,15,'male',55,1.0,70,85,'11–14 th'],[15,19,'male',45,.8,50,60,'15–18 th'],[11,15,'female',47,1.0,70,85,'11–14 th'],[15,19,'female',40,.8,50,60,'15–18 th']];
+function rdaRow(ageY,sx){const a=Math.min(Math.max(ageY,0),18.99),r=RDA3.find(x=>a>=x[0]&&a<x[1]&&(!x[2]||x[2]===sx));return {k:r[3],p:r[4],fl:[r[5],r[6]],lab:r[7],over:ageY>=19}}
+const kcalFactor=(ageY,sx)=>rdaRow(ageY,sx).k;
+// Pilihan rumus kalori (RDA per kgBB atau Schofield) dan tampilan makronutrien; disimpan di browser
+let needMethod='rda',needMacro=false;try{const o=JSON.parse(localStorage.getItem('giziNeed')||'{}');if(o.m==='schofield')needMethod='schofield';needMacro=!!o.k}catch(e){}
+const saveNeed=()=>{try{localStorage.setItem('giziNeed',JSON.stringify({m:needMethod,k:needMacro}))}catch(e){}};
+// Schofield 1985 (BB kg, TB cm): [usia min, usia maks, koef BB, koef TB(cm), konstanta]
+const SCH={male:[[0,3,0.167,15.174,-617.6],[3,10,19.59,1.303,414.9],[10,18,16.25,1.372,515.5]],female:[[0,3,16.252,10.232,-413.5],[3,10,16.969,1.618,371.2],[10,18,8.365,4.65,200]]};
+function schofield(ageY,sx,bb,tb){if(!bb||!tb||ageY>=18)return null;const t=SCH[sx].find(x=>ageY>=x[0]&&ageY<x[1]);return t?{a:t[2],b:t[3],c:t[4],W:bb,H:tb,kcal:Math.round(t[2]*bb+t[3]*tb+t[4])}:null}
+const MAC=[{k:'Protein',pct:15,per:4},{k:'Lemak',pct:30,per:9},{k:'Karbohidrat',pct:55,per:4}];
 function needsOf(inp,ageDays,ageY,bbi){
   if(!inp.bb||ageDays<28)return null;
   const w=Math.round((bbi||inp.bb)*10)/10,f=kcalFactor(ageY,inp.sex);
-  return {fl:fluidML(inp.bb),f,w,ideal:!!bbi,kcal:Math.round(f*w+1e-9)}}
+  const R=rdaRow(ageY,inp.sex),lo=Math.round(R.fl[0]*inp.bb/10)*10,hi=Math.round(R.fl[1]*inp.bb/10)*10;
+  const n={bb:inp.bb,fl:Math.round((lo+hi)/20)*10,flLo:lo,flHi:hi,flK:R.fl,prot:{f:R.p,g:Math.round(R.p*w*10)/10},rdaLab:R.lab,rdaOver:R.over,f,w,ideal:!!bbi,kcal:Math.round(f*w+1e-9),method:'rda',fallback:false};
+  if(needMethod==='schofield'){const sc=schofield(ageY,inp.sex,inp.bb,inp.tb);if(sc){n.method='schofield';n.sch=sc;n.kcal=sc.kcal;n.fl=fluidML(inp.bb);n.flLo=n.flHi=null;n.prot=null}else n.fallback=true}
+  if(needMacro)n.mac=MAC.map(m=>({k:m.k,pct:m.pct,kcal:Math.round(n.kcal*m.pct/100),g:Math.round(n.kcal*m.pct/100/m.per*10)/10}));
+  return n}
 const fw=x=>f1(x).replace(',0','');
-function needsLines(n){return [`Kebutuhan cairan : ${n.fl} ml/hari`,`Kebutuhan kalori : ${n.f} kkal/kgbb x ${fw(n.w)} = ${n.kcal} kkal/hari`]}
+const fnum=x=>String(+Number(x).toFixed(3)).replace('.',',');
+function kcalLine(n){if(n.method==='schofield'){const s=n.sch;return `Kebutuhan kalori : Schofield = (${fnum(s.a)} x ${fw(s.W)}) + (${fnum(s.b)} x ${fw(s.H)}) ${s.c<0?'-':'+'} ${fnum(Math.abs(s.c))} = ${n.kcal} kkal/hari`}
+  return `Kebutuhan kalori : ${n.f} kkal/kgbb x ${fw(n.w)} = ${n.kcal} kkal/hari`}
+const flTxt=n=>n.flLo!=null?`${n.flLo}–${n.flHi} ml`:`${n.fl} ml`;
+function needsLines(n){const bb=n.bb;const L=[n.flLo!=null?`Kebutuhan cairan : ${n.flK[0]}–${n.flK[1]} ml/kgbb x ${fw(bb)} = ${n.flLo}–${n.flHi} ml/hari`:`Kebutuhan cairan : ${n.fl} ml/hari`,kcalLine(n)];if(n.prot)L.push(`Kebutuhan protein : ${fnum(n.prot.f)} g/kgbb x ${fw(n.w)} = ${f1(n.prot.g)} gram/hari`);if(n.mac){L.push('');n.mac.forEach(m=>L.push(`${m.k} ${m.pct}% : ${f1(m.g)} gram/hari`))}return L}
+function needSummary(n){let t=`Kebutuhan cairan ${n.flLo!=null?n.flLo+'–'+n.flHi:n.fl} ml/hari; kalori ${n.method==='schofield'?'(Schofield) ':n.f+' kkal/kgBB x '+fw(n.w)+' kg = '}${n.kcal} kkal/hari`;if(n.prot)t+=`; protein RDA ${f1(n.prot.g)} g`;if(n.mac)t+=`; protein ${f1(n.mac[0].g)} g, lemak ${f1(n.mac[1].g)} g, karbohidrat ${f1(n.mac[2].g)} g`;return t}
 function needsNote(n,inp,label){
   const b=inp.bb,fl=b<=10?`${fw(b)} kg × 100 ml`:b<=20?`1000 ml + ${fw(b-10)} kg × 50 ml`:`1500 ml + ${fw(b-20)} kg × 20 ml`;
-  let t=`Cairan: Holliday-Segar dengan BB aktual (${fl}${b>65?', batas atas 2400 ml':''}). Kalori: ${n.f} kkal/kgBB sesuai usia (RDA) × ${n.ideal?'BB ideal':'BB aktual'}.`;
+  let t=n.flLo!=null?`Cairan: RDA (Tabel 3, usia ${n.rdaLab}) ${n.flK[0]}–${n.flK[1]} ml/kgBB × BB aktual ${fw(b)} kg. `:`Cairan: Holliday-Segar dengan BB aktual (${fl}${b>65?', batas atas 2400 ml':''}). `;
+  t+=n.method==='schofield'?'Kalori: rumus Schofield (BMR dari BB dan TB aktual), belum memuat faktor aktivitas atau stres; kalikan faktor tersebut bila diperlukan.':`Kalori: ${n.f} kkal/kgBB sesuai usia (RDA Tabel 3) × ${n.ideal?'BB ideal':'BB aktual'}.`+(n.prot?` Protein: ${fnum(n.prot.f)} g/kgBB × ${n.ideal?'BB ideal':'BB aktual'}.`:'')+(n.rdaOver?' Usia ≥ 19 tahun mengikuti baris 15–18 tahun.':'');
+  if(n.fallback)t+=' Schofield tidak dapat dipakai (perlu BB dan TB terisi, usia < 18 tahun), jadi dipakai RDA.';
+  if(n.mac)t+=' Makronutrien: protein 15%, lemak 30%, karbohidrat 55% dari total kalori (rentang acuan 10–15%, 20–30%, 50–65%); 1 g protein atau karbohidrat = 4 kkal, 1 g lemak = 9 kkal.';
   if(/Gizi (kurang|buruk)/.test(label||''))t+=' Pada gizi kurang atau buruk, kalori mengikuti fase tata laksana (stabilisasi sekitar 80–100, transisi 100–150, rehabilitasi 150–220 kkal/kgBB), jadi sesuaikan.';
   return t}
 function zBand(z,lab){if(z<-3)return `${lab} < -3SD`;if(z>=3)return `${lab} > +3SD`;const lo=Math.floor(z),sd=n=>n===0?'median':(n>0?'+':'-')+Math.abs(n)+'SD';return `${sd(lo)} < ${lab} < ${sd(lo+1)}`}
 function ageLong(days){return days<31?days+' hari':yAgeLong(days/365.25)}
+// ---------- ukuran lahir: klasifikasi SGA/AGA/LGA menurut Fenton 2025 ----------
+function birthOf(inp,gaDays){
+  const wk=gaDays/7,sx=inp.sex;if(wk<22||wk>50)return null;const items=[];
+  const add=(key,label,short,val,unit,g,fmt)=>{if(!val)return;const z=fenZ(g,sx,wk,val);if(z==null)return;const p=cdfP(z);
+    items.push({key,label,short,val,txt:fmt(val)+' '+unit,z,p,cls:p<10?'SGA':p>90?'LGA':'AGA'})};
+  add('bb','Berat lahir','BBL',inp.bbl,'g','W',v=>String(Math.round(v)));
+  add('pb','Panjang lahir','PBL',inp.pbl,'cm','L',f1);
+  add('lk','Lingkar kepala lahir','LKL',inp.lkl,'cm','H',f1);
+  return items.length?{wk,ga:`${inp.gaW}+${inp.gaD}`,items}:null}
+const BCLS={SGA:{id:'KMK / SGA',tone:'warn',txt:'< P10'},AGA:{id:'SMK / AGA',tone:'ok',txt:'P10–P90'},LGA:{id:'BMK / LGA',tone:'info',txt:'> P90'}};
+const birthText=B=>`Ukuran lahir (Fenton 2025, UK ${B.ga} mgg): `+B.items.map(x=>`${x.short} ${x.txt} P${fp(x.p)} ${BCLS[x.cls].id}`).join('; ');
+function birthOp(r){const B=r.birth;if(!B)return null;const g=k=>(B.items.find(x=>x.key===k)||{}).val;
+  const r2={mode:'fenton',sx:r.sx,ctx:{wk:B.wk,bb:g('bb')?g('bb')/1000:null,h:g('pb'),lk:g('lk')}};let op=null;
+  ['bb','pb','lk'].forEach(id=>{const o=origOptions(id,r2)[0];if(!o)return;if(!op)op=o;else{op.pts.push(...o.pts);op.out=op.out||o.out}});
+  if(!op)return null;op.pts.forEach(p=>{p.lab=p.lab.replace(/^BB /,'BBL ').replace(/^PB /,'PBL ').replace(/^LK /,'LKL ')});
+  op.label='Fenton 2025 · ukuran lahir';op.birth=`Ukuran lahir pada usia gestasi ${B.ga} minggu · Kurva Fenton 2025`;return op}
+function birthPanelHtml(r){const B=r.birth;if(!B)return '';const op=birthOp(r),has=k=>B.items.find(x=>x.key===k);
+  const rows=B.items.map(x=>`<tr><td><b>${x.label}</b></td><td class="num">${x.txt}</td><td class="num">${fz(x.z)}</td><td class="num">P${fp(x.p)}</td><td><span class="pill ${BCLS[x.cls].tone}">${BCLS[x.cls].id}</span></td></tr>`).join('');
+  const cell=(c,k)=>{const x=has(k);return `<td class="mk">${x&&x.cls===c?'<span class="x">✕</span>':''}</td>`};
+  const box=['LGA','AGA','SGA'].map(c=>`<tr class="${c.toLowerCase()}"><td><b>${BCLS[c].id}</b><br><small>${BCLS[c].txt}</small></td>${cell(c,'bb')}${cell(c,'pb')}${cell(c,'lk')}</tr>`).join('');
+  return `<div class="panel birthp"><div class="chead"><h2>Klasifikasi saat lahir (Fenton 2025)</h2></div>
+  <p class="hint" style="margin:0">Usia gestasi ${B.ga} minggu. KMK/SGA: &lt; P10, SMK/AGA: P10–P90, BMK/LGA: &gt; P90.</p>
+  <div class="tbl"><table class="res"><thead><tr><th>Ukuran</th><th>Nilai</th><th>Z</th><th>Persentil</th><th>Klasifikasi</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <table class="bcls" aria-label="Klasifikasi bayi"><thead><tr><th>Klasifikasi bayi</th><th>BB</th><th>PB</th><th>LK</th></tr></thead><tbody>${box}</tbody></table>
+  ${op?drawOrig(op):''}
+  <div class="dlrow"><button type="button" class="btn small ghost" id="bDl">Unduh gambar ini</button><span class="hint" id="bSt" role="status"></span></div></div>`}
 // ---------- core ----------
 function evaluate(inp){
   const sx=inp.sex, notes=[], rows=[], charts=[];
@@ -376,6 +464,7 @@ function evaluate(inp){
   if(mode==='who'&&preterm&&chrono<corrLimit){ageDays=Math.max(0,chrono-(280-gaDays));corrected=true;notes.push(`Usia koreksi dipakai (prematur ${inp.gaW} mgg, koreksi hingga usia ${inp.gaW<28?3:2} tahun).`)}
 
   const res={mode,chrono,ageDays,corrected,pma,preterm,rows,charts,notes,sx};
+  res.birth=birthOf(inp,gaDays);
 
   // length/height adjustment
   let h=inp.tb;
@@ -433,23 +522,28 @@ function evaluate(inp){
     let v=bbtb?{...bbtb.cat,basis:bbtb.label}:{label:'Butuh BB dan PB/TB',tone:'info',basis:''};
     if(lilaCat&&rank[lilaCat.tone]>rank[v.tone]&&lilaCat.tone!=='ok'){v={label:lilaCat.label.split(' (')[0],tone:lilaCat.tone,basis:'LiLA'}}
     if(inp.edema){v={label:'Gizi buruk',tone:'bad',basis:'edema bilateral'}}
+    const UN=!!(inp.edema||inp.organo),FR=UN?frisancho(ageDays/365.25,sx,inp.lila):null;res.fris=FR;
+    if(UN&&inp.organo&&!inp.edema){if(FR)v={label:FR.cat.label,tone:FR.cat.tone,basis:'LiLA/median Frisancho (BB tidak andal karena organomegali)'};else if(lilaCat)v={label:lilaCat.label.split(' (')[0],tone:lilaCat.tone,basis:'LiLA (BB tidak andal karena organomegali)'}}
+    if(UN){markUnrel(rows,FR,inp);notes.push(frisNote(inp,FR,ageDays/365.25))}
     const tags=[];const tb=rows.find(r=>r.key==='tbu');if(tb&&tb.z<-2)tags.push(tb.cat.label);
-    const bu=rows.find(r=>r.key==='bbu');if(bu&&bu.z<-2)tags.push(bu.cat.label);
+    const bu=rows.find(r=>r.key==='bbu');if(bu&&bu.z<-2&&!UN)tags.push(bu.cat.label);
     const lk=rows.find(r=>r.key==='lku');if(lk&&lk.cat.tone!=='ok')tags.push(lk.cat.label);
     res.verdict={label:v.label,tone:v.tone,sub:v.basis?`Berdasarkan ${v.basis} (WHO 2006, PMK No. 2/2020).`:'',tags};
     {const lI=(inp.bb&&h)?whoLen(lying?'wfl':'wfh',sx,h):null,bbi=lI?lmsX(0,lI):null;res.ctx.bbi=bbi;
       const n=needsOf(inp,ageDays,ageDays/365.25,bbi);res.needs=n;
       const bt=rows.find(r=>r.key==='bbtb'&&r.z!=null);
       const kes=[res.verdict.label];
-      if(bu){if(bu.z<-3)kes.push('severely underweight');else if(bu.z<-2)kes.push('underweight')}
+      if(bu&&!UN){if(bu.z<-3)kes.push('severely underweight');else if(bu.z<-2)kes.push('underweight')}
       if(tb){if(tb.z<-3)kes.push('severely stunted');else if(tb.z<-2)kes.push('stunted');else if(tb.z>3)kes.push('tinggi')}
       if(lk&&lk.cat.tone!=='ok')kes.push(lk.cat.label.toLowerCase());
       const L=['Status Antropometri',`Anak ${sx==='male'?'Laki-laki':'Perempuan'}`,`Usia ${ageLong(chrono)}`+(res.corrected?` (usia koreksi ${ageLong(ageDays)})`:'')];
       if(inp.bb)L.push(`BBA : ${fw(inp.bb)} kg`);if(h)L.push(`TBA : ${fw(h)} cm`);
+      if(UN&&FR)L.push(`LiLA : ${fw(inp.lila)} cm (${f1(FR.pct)}% median Frisancho ${f1(FR.med)} cm)`);
       if(bbi)L.push(`BB ideal : ${fw(bbi)} kg`);
       if(bu)L.push(`BB/U : ${zBand(bu.z,'BB/U')}`);
       if(tb)L.push(`TB/U : ${zBand(tb.z,'TB/U')}`);
       if(bt)L.push(`BB/TB : ${zBand(bt.z,bt.label)}`);
+      if(UN)L.push(`Catatan : BB tidak andal karena ${unrelWhy(inp)}${FR?`; derajat menurut LiLA/median Frisancho ${f1(FR.pct)}% (${FR.cat.label.toLowerCase()})`:lilaCat?`; derajat menurut LiLA (${lilaCat.label.split(' (')[0].toLowerCase()})`:inp.lila?'; median Frisancho mulai usia 1 tahun':'; isi LiLA untuk menilai derajat'}`);
       L.push(`Kesan : ${kes.join(', ')}`);
       if(n){L.push('');L.push(...needsLines(n))}
       res.concl=[{title:'Kesimpulan antropometri',text:L.join('\n'),note:n?needsNote(n,inp,res.verdict.label):'Kebutuhan cairan dan kalori dihitung untuk usia ≥ 28 hari dengan BB terisi.'}]}
@@ -491,13 +585,20 @@ function evaluate(inp){
   else if(wl){v={...cat.waterlow(wl.pc),basis:'% BB ideal (Waterlow, CDC 2000)'}}
   else v={label:'Butuh BB dan TB',tone:'info',basis:''};
   if(inp.edema)v={label:'Gizi buruk',tone:'bad',basis:'edema bilateral'};
+  const UN=!!(inp.edema||inp.organo),FR=UN?frisancho(yrs,sx,inp.lila):null;res.fris=FR;
+  if(UN&&inp.organo&&!inp.edema&&FR)v={label:FR.cat.label,tone:FR.cat.tone,basis:'LiLA/median Frisancho (BB tidak andal karena organomegali)'};
+  if(UN){markUnrel(rows,FR,inp);notes.push(frisNote(inp,FR,yrs));
+    if(!FR){res.concl=res.concl.filter(c=>!/Waterlow|IMT\/U/.test(c.title));
+      res.concl.unshift({title:'Kesimpulan antropometri',text:[`${/^(an|by)\.?\s/i.test(inp.nama)?inp.nama:'An. '+inp.nama}/ ${yAgeLong(yrs)}/ ${inp.bb?f1(inp.bb).replace(',0',''):'–'} kg / ${h?f1(h).replace(',0',''):'–'} cm`,'',`Kesan: ${v.label}${inp.edema?' (edema bilateral)':''}`,`Catatan: BB tidak andal karena ${unrelWhy(inp)}; isi LiLA untuk menilai derajat`].join('\n')})}
+    if(FR){res.concl=res.concl.filter(c=>!/Waterlow|IMT\/U/.test(c.title));
+      res.concl.unshift({title:'Kesimpulan LiLA (Frisancho)',text:[`${/^(an|by)\.?\s/i.test(inp.nama)?inp.nama:'An. '+inp.nama}/ ${yAgeLong(yrs)}/ ${inp.bb?f1(inp.bb).replace(',0',''):'–'} kg / ${h?f1(h).replace(',0',''):'–'} cm`,'',`LiLA aktual : ${fw(inp.lila)} cm`,`LiLA median Frisancho : ${f1(FR.med)} cm`,`LiLA/median = ${f1(inp.lila)}/${f1(FR.med)} × 100% = ${f1(FR.pct)} %`,'',`Kesan: ${FR.cat.label}`,`Catatan: BB tidak andal karena ${unrelWhy(inp)}${inp.edema?'; edema bilateral tetap dikategorikan gizi buruk, LiLA menunjukkan derajatnya':''}`].join('\n')})}}
   const tags=[];const tb=rows.find(r=>r.key==='tbu');if(tb&&tb.p<3)tags.push('Perawakan pendek');
   res.verdict={label:v.label,tone:v.tone,sub:v.basis?`Berdasarkan ${v.basis}.`:'',tags};
   if(imt&&imt.p>=85&&wl)notes.push(`% BB ideal ${f1(wl.pc)}% (${cat.waterlow(wl.pc).label}). Untuk overweight/obesitas, IDAI memakai IMT/U.`);
   if(inp.lk){rows.push({key:'lku',label:'LK/U',val:f1(inp.lk)+' cm',z:null,p:null,cat:C('Baca di kurva Nellhaus (±2 SD)','info')});
     charts.push({id:'lku',tab:'LK/U',title:'Lingkar kepala · Nellhaus',curve:null});
     notes.push('LK usia ≥ 5 tahun dinilai visual pada kurva Nellhaus: < −2 SD mikrosefali, > +2 SD makrosefali.')}
-  if(inp.lila)notes.push('LiLA tidak diinterpretasi untuk usia ≥ 5 tahun pada aplikasi ini.');
+  if(inp.lila&&!FR)notes.push('LiLA tidak diinterpretasi untuk usia ≥ 5 tahun pada aplikasi ini.');
   return res;
 }
 
@@ -654,8 +755,8 @@ async function chartPng(op){
   const age=`Usia ${fmtAge(r.chrono)}`+(r.corrected?` (koreksi ${fmtAge(r.ageDays)})`:''),
     tgl=inp.dom.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   g.fillStyle='#141414';g.textBaseline='alphabetic';const fs=13*k*sc;
-  g.font=`700 ${fs}px ${font}`;g.fillText(`${inp.nama} · ${sex==='male'?'Laki-laki':'Perempuan'} · ${age}`,10*k*sc,bh*0.45);
-  g.fillStyle='#555';g.font=`400 ${fs*0.82}px ${font}`;g.fillText(`${op.label} · Kurva ${modeName[r.mode]} · diukur ${tgl}`,10*k*sc,bh*0.82);
+  g.font=`700 ${fs}px ${font}`;g.fillText(`${inp.nama} · ${sex==='male'?'Laki-laki':'Perempuan'} · ${op.birth?'Lahir '+inp.dob.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):age}`,10*k*sc,bh*0.45);
+  g.fillStyle='#555';g.font=`400 ${fs*0.82}px ${font}`;g.fillText(op.birth||`${op.label} · Kurva ${modeName[r.mode]} · diukur ${tgl}`,10*k*sc,bh*0.82);
   return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('Gagal membuat gambar')),'image/png'))}
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let j=0;j<8;j++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
@@ -699,7 +800,7 @@ function readInput(){
   const gaW=parseInt($('gaW').value,10),gaD=parseInt($('gaD').value||'0',10);
   if(!(gaW>=22&&gaW<=44))throw 'Usia gestasi harus 22–44 minggu.';
   if(!(gaD>=0&&gaD<=6))throw 'Hari gestasi harus 0–6.';
-  return {nama:$('nama').value.trim()||'Pasien',sex,dob:new Date(dob+'T00:00'),dom:new Date(dom+'T00:00'),gaW,gaD,bb:num('bb'),tb:num('tb'),lk:num('lk'),lila:num('lila'),cara:$('cara').value,edema:$('edema').checked};
+  return {nama:$('nama').value.trim()||'Pasien',sex,dob:new Date(dob+'T00:00'),dom:new Date(dom+'T00:00'),gaW,gaD,bb:num('bb'),tb:num('tb'),lk:num('lk'),lila:num('lila'),bbl:(v=>v&&v<20?v*1000:v)(num('bbl')),pbl:num('pbl'),lkl:num('lkl'),cara:$('cara').value,edema:$('edema').checked,organo:$('organo').checked};
 }
 const modeName={who:'WHO 2006',cdc:'CDC 2000',fenton:'Fenton 2025'};
 function probit(p){const a=[2.515517,.802853,.010328],b=[1.432788,.189269,.001308];const q=p<.5?p:1-p,t=Math.sqrt(-2*Math.log(q)),z=t-(a[0]+a[1]*t+a[2]*t*t)/(1+b[0]*t+b[1]*t*t+b[2]*t*t*t);return p<.5?-z:z}
@@ -736,17 +837,24 @@ function render(inp,r){
   }
   const blocks=[...(r.concl||[]),{title:'Ringkasan untuk rekam medis',text:summaryText(inp,r)}];
   const reftHtml=refTable(r);
+  h+=birthPanelHtml(r);
+  h+=frisPanelHtml(r);
+  h+=needCtlHtml(r);
   h+=`<div class="concl">${blocks.map((b,i)=>`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>${b.title}</h2><button class="btn small" type="button" data-copy="${i}">Salin</button></div><pre class="copy" id="copyTxt${i}">${esc(b.text)}</pre>${b.note?`<p class="hint">${esc(b.note)}</p>`:''}</div>`).join('')}</div>`+reftHtml;
   h+=saveBarHtml(inp)+handoutHtml();
   out.innerHTML=h;
   bindSaveBar(inp,r);
   bindHandout(inp,r);
+  const fd=$('frDl');if(fd)fd.onclick=async()=>{const st=$('frSt');try{const res=await saveFile(`Frisancho_LiLA_${safeName(inp.nama)}.png`,await frisBlob(r.fris));st.textContent=res==='declined'?'':'Gambar siap disimpan.'}catch(e){st.textContent='Gagal membuat gambar.'}};
+  out.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{needMethod=b.dataset.nm;saveNeed();reEval(inp)});
+  const nm=$('needMac');if(nm)nm.onchange=()=>{needMacro=nm.checked;saveNeed();reEval(inp)};
   out.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;origIdx=0;render(inp,r)});
   out.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{viewMode=b.dataset.view;try{localStorage.setItem('giziView',viewMode)}catch(e){}render(inp,r)});
   out.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{origIdx=+b.dataset.alt;render(inp,r)});
   const d1=$('dlOne');if(d1)d1.onclick=()=>downloadCharts(false);const dA=$('dlAll');if(dA)dA.onclick=()=>downloadCharts(true);
   const zb=$('zoomBtn');if(zb)zb.onclick=()=>{zoomed=!zoomed;render(inp,r);centerOnPoint()};
   if(zoomed)centerOnPoint();
+  const bd=$('bDl');if(bd)bd.onclick=async()=>{const st=$('bSt');bd.disabled=true;try{const op=birthOp(r),blob=await chartPng(op),res=await saveFile(`fenton_lahir_${safeName(inp.nama)}.png`,blob);st.textContent=res==='declined'?'Dibatalkan.':'Gambar diunduh.'}catch(e){st.textContent='Gagal: '+e.message}bd.disabled=false};
   const rb=$('reftBtn');if(rb)rb.onclick=()=>{refHidden=!refHidden;$('reftBox').classList.toggle('collapsed',refHidden);rb.textContent=refHidden?'Tampilkan':'Sembunyikan';rb.setAttribute('aria-expanded',String(!refHidden));try{localStorage.setItem('giziRef',refHidden?'1':'0')}catch(e){}};
   out.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{const pre=$('copyTxt'+btn.dataset.copy);try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='Tersalin'}catch(e){const s=window.getSelection(),rg=document.createRange();rg.selectNodeContents(pre);s.removeAllRanges();s.addRange(rg);btn.textContent='Teks terpilih, salin manual'}setTimeout(()=>{btn.textContent='Salin'},2200)});
 }
@@ -779,14 +887,15 @@ function summaryText(inp,r){
   const a=[];if(inp.bb)a.push(`BB ${f2(inp.bb)} kg`);if(inp.tb)a.push(`${r.ageDays<731&&r.mode!=='cdc'?'PB':'TB'} ${f1(inp.tb)} cm`);if(inp.lk)a.push(`LK ${f1(inp.lk)} cm`);if(inp.lila)a.push(`LiLA ${f1(inp.lila)} cm`);if(inp.edema)a.push('edema bilateral (+)');
   L.push(a.join(', '));L.push(`Kurva: ${modeName[r.mode]}`);
   r.rows.forEach(x=>L.push(`- ${x.label}: ${x.z!=null?'z '+fz(x.z)+', ':''}${x.p!=null?'P'+fp(x.p)+', ':''}${x.val&&x.z==null&&x.p==null?x.val+', ':''}${x.cat.label}`));
-  if(r.needs){const n=r.needs;L.push(`Kebutuhan cairan ${n.fl} ml/hari; kalori ${n.f} kkal/kgBB x ${fw(n.w)} kg = ${n.kcal} kkal/hari`)}
+  if(r.birth)L.push(birthText(r.birth));
+  if(r.needs)L.push(needSummary(r.needs));
   L.push(`Kesimpulan: ${r.verdict.label}${r.verdict.tags&&r.verdict.tags.length?', '+r.verdict.tags.join(', '):''}`);
   return L.join('\n');
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function run(){try{$('err').textContent='';const inp=readInput();last=evaluate(inp);render(inp,last)}catch(e){$('err').textContent=typeof e==='string'?e:('Terjadi kesalahan: '+e.message);$('out').innerHTML=''}}
 $('form').addEventListener('submit',e=>{e.preventDefault();$('sampleTag').hidden=true;run()});
-$('reset').onclick=()=>{['nama','bb','tb','lk','lila','dob'].forEach(i=>$(i).value='');$('gaW').value=40;$('gaD').value=0;$('edema').checked=false;$('cara').value='auto';$('dom').value=iso(new Date());$('out').innerHTML='';$('sampleTag').hidden=true};
+$('reset').onclick=()=>{['nama','bb','tb','lk','lila','dob','bbl','pbl','lkl'].forEach(i=>$(i).value='');$('gaW').value=40;$('gaD').value=0;$('edema').checked=false;$('organo').checked=false;$('cara').value='auto';$('dom').value=iso(new Date());$('out').innerHTML='';$('sampleTag').hidden=true};
 
 // ---------- Rekap hasil: penyimpanan (db pribadi per akun; cadangan localStorage) ----------
 const Store={mode:'local',coll:null,items:[],listeners:[],loaded:false,
@@ -814,7 +923,7 @@ const Store={mode:'local',coll:null,items:[],listeners:[],loaded:false,
 };
 function recId(inp){const k=[inp.nama.trim().toLowerCase(),iso(inp.dob),iso(inp.dom),inp.sex].join('|');let h=5381;for(let i=0;i<k.length;i++)h=((h<<5)+h+k.charCodeAt(i))>>>0;return 'r'+h.toString(36)+'x'+k.length}
 function buildRec(inp,r,note){
-  const rec={id:recId(inp),ts:Date.now(),note:note||'',nama:inp.nama,sex:inp.sex,dob:iso(inp.dob),dom:iso(inp.dom),gaW:inp.gaW,gaD:inp.gaD,bb:inp.bb,tb:inp.tb,lk:inp.lk,lila:inp.lila,cara:inp.cara,edema:!!inp.edema,
+  const rec={id:recId(inp),ts:Date.now(),note:note||'',nama:inp.nama,sex:inp.sex,dob:iso(inp.dob),dom:iso(inp.dom),gaW:inp.gaW,gaD:inp.gaD,bb:inp.bb,tb:inp.tb,lk:inp.lk,lila:inp.lila,bbl:inp.bbl,pbl:inp.pbl,lkl:inp.lkl,cara:inp.cara,edema:!!inp.edema,organo:!!inp.organo,
     mode:r.mode,age:fmtAge(r.chrono)+(r.corrected?` (koreksi ${fmtAge(r.ageDays)})`:''),verdict:{l:r.verdict.label,t:r.verdict.tone,tags:r.verdict.tags||[]},
     rows:r.rows.map(x=>({l:x.label,v:x.val,z:x.z,p:x.p,c:x.cat.label,t:x.cat.tone})),sum:summaryText(inp,r),concl:(r.concl||[]).map(c=>({t:c.title,x:c.text}))};
   return JSON.parse(JSON.stringify(rec))}
@@ -823,6 +932,10 @@ function saveBarHtml(inp){
   const id=recId(inp),ex=Store.items.find(x=>x.id===id);
   if(noteFor!==id){noteFor=id;noteVal=ex?ex.note||'':''}
   return `<div class="panel savebar"><h2>Simpan hasil</h2><div class="saverow"><label class="f">Catatan atau No. RM <small>opsional</small><input id="svNote" type="text" maxlength="120" value="${esc(noteVal)}"></label><button type="button" class="btn" id="svBtn">${ex?'Perbarui di rekap':'Simpan ke rekap'}</button></div><p class="hint${ex?' ok':''}" id="svSt" role="status">${ex?'Pengukuran ini sudah ada di rekap.':'Data dan hasil perhitungan disimpan di tab Rekap hasil.'}</p></div>`}
+function needCtlHtml(r){if(!r.needs)return '';
+  return `<div class="panel needctl"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Kebutuhan kalori</h2><p class="hint" style="margin-top:2px">Pilih rumus. Berlaku untuk teks, rekap, dan PDF.</p></div><div class="seg mini" role="group" aria-label="Rumus kalori"><button type="button" data-nm="rda" aria-pressed="${needMethod==='rda'}">RDA</button><button type="button" data-nm="schofield" aria-pressed="${needMethod==='schofield'}">Schofield</button></div></div>
+  <label style="display:flex;gap:9px;align-items:center;margin-top:10px;font-size:.9rem;cursor:pointer"><input type="checkbox" id="needMac" ${needMacro?'checked':''}> Tampilkan protein, lemak, karbohidrat</label></div>`}
+function reEval(inp){const y=window.scrollY;last=evaluate(inp);render(inp,last);window.scrollTo(0,y)}
 function bindSaveBar(inp,r){
   const b=$('svBtn'),n=$('svNote'),st=$('svSt');if(!b)return;
   n.oninput=()=>{noteVal=n.value};
@@ -862,7 +975,7 @@ function renderRekap(){
 function openRec(rec){
   setSex(rec.sex);$('nama').value=rec.nama;$('dob').value=rec.dob;$('dom').value=rec.dom;$('gaW').value=rec.gaW;$('gaD').value=rec.gaD;
   $('bb').value=rec.bb!=null?rec.bb:'';$('tb').value=rec.tb!=null?rec.tb:'';$('lk').value=rec.lk!=null?rec.lk:'';$('lila').value=rec.lila!=null?rec.lila:'';
-  $('cara').value=rec.cara||'auto';$('edema').checked=!!rec.edema;$('sampleTag').hidden=true;noteFor=null;showView('calc');run()}
+  $('bbl').value=rec.bbl!=null?rec.bbl:'';$('pbl').value=rec.pbl!=null?rec.pbl:'';$('lkl').value=rec.lkl!=null?rec.lkl:'';if(rec.bbl||rec.pbl||rec.lkl)$('birthDet').open=true;$('cara').value=rec.cara||'auto';$('edema').checked=!!rec.edema;$('organo').checked=!!rec.organo;$('sampleTag').hidden=true;noteFor=null;showView('calc');run()}
 $('rkQ').oninput=renderRekap;
 $('rkCsv').onclick=async()=>{
   if(!Store.items.length)return;const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
@@ -893,7 +1006,9 @@ function bindHandout(inp,r){
     b.disabled=false}}
 const pdfTxt=t=>String(t==null?'':t).replace(/[−–—]/g,'-').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[²]/g,'2').replace(/[^\x20-\x7E -ÿ]/g,'');
 const PDFC={ink:[14,42,59],ok:[31,122,77],warn:[168,100,17],bad:[179,38,30],info:[61,90,128],okBg:[227,242,233],warnBg:[251,239,220],badBg:[251,228,226],infoBg:[229,236,244],mute:[90,103,115],line:[205,213,221],boy:[29,92,155],girl:[163,50,106]};
-function plainVerdict(label,tone,mode){
+function plainVerdict(label,tone,mode,inp){
+  if(inp&&inp.edema)return 'Anak tampak bengkak (edema), sehingga berat badan tidak bisa dipakai untuk menilai. Kondisi ini termasuk gizi buruk dan perlu penanganan segera oleh dokter. Derajatnya dinilai dari lingkar lengan atas.';
+  if(inp&&inp.organo)return 'Ada pembesaran organ, sehingga berat badan tidak bisa dipakai untuk menilai. Status gizi dinilai dari lingkar lengan atas dan perlu dibicarakan dengan dokter.';
   if(mode==='fenton')return 'Pertumbuhan bayi prematur dinilai menurut usia koreksi (usia kehamilan ditambah usia bayi) dan dipantau dari waktu ke waktu.';
   if(/buruk/i.test(label))return 'Berat badan anak sangat rendah untuk tinggi atau panjang badannya. Perlu penanganan segera oleh dokter.';
   if(/kurang|underweight/i.test(label))return 'Berat badan anak lebih rendah dari yang seharusnya untuk tinggi atau panjang badannya. Perlu perhatian dan evaluasi oleh dokter.';
@@ -932,7 +1047,9 @@ function chartPagePicks(r){
   const pref=r.mode==='who'?['bbu','tbu','bbtb','imtu']:r.mode==='cdc'?['bbu','tbu','imtu']:[];
   pref.forEach(id=>{const o=ops.find(x=>x.id===id&&!used.has(x.op.img));if(o){out.push(o);used.add(o.op.img)}});
   if(!pref.length)ops.forEach(o=>{if(out.length<4&&!used.has(o.op.img)){out.push(o);used.add(o.op.img)}});
-  return out.slice(0,4)}
+  // kurva IMT/U hanya dipakai bila overweight/obesitas (WHO: z > +2; CDC: persentil >= 85)
+  const im=(r.rows||[]).find(x=>x.key==='imtu'),excess=!!im&&(r.mode==='cdc'?(im.p!=null&&im.p>=85):(im.z!=null&&im.z>2));
+  return out.filter(o=>o.id!=='imtu'||excess).slice(0,4)}
 async function buildPatientPdf(inp,r){
   if(!(window.jspdf&&window.jspdf.jsPDF))throw new Error('pustaka PDF belum termuat, periksa koneksi lalu coba lagi');
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),M=14,W=182,PW=210;
@@ -960,11 +1077,14 @@ async function buildPatientPdf(inp,r){
   y=50;const v=r.verdict,tn=v.tone;fill(toneBg(tn));doc.roundedRect(M,y,W,19,1.4,1.4,'F');fill(tone(tn));doc.rect(M,y,2.4,19,'F');
   lab('Kesimpulan',M+6,y+4.6);font(14.5,true);col(tone(tn));T(v.label,M+6,y+11);
   const tg=(v.tags||[]).filter(Boolean);if(tg.length){font(8,true);col(PDFC.ink);T(tg.join('  |  '),PW-M-4,y+11,{align:'right',maxWidth:80})}
-  font(7.9,false);col(PDFC.ink);doc.text(doc.splitTextToSize(pdfTxt(plainVerdict(v.label,tn,r.mode)),W-12).slice(0,2),M+6,y+15.2);
+  font(7.9,false);col(PDFC.ink);doc.text(doc.splitTextToSize(pdfTxt(plainVerdict(v.label,tn,r.mode,inp)),W-12).slice(0,2),M+6,y+15.2);
   // indikator
   y=73.5;font(9,true);col(PDFC.ink);T('Hasil per indikator',M,y);
   const rows=r.rows.filter(x=>!/^(Tidak dipakai|Baca di kurva)/.test(x.cat.label)).slice(0,6);
-  const nameOf=x=>({bbu:'Berat badan menurut umur',tbu:/PB/.test(x.label)?'Panjang badan menurut umur':'Tinggi badan menurut umur',bbtb:/PB/.test(x.label)?'Berat badan menurut panjang badan':'Berat badan menurut tinggi badan',imtu:'Indeks massa tubuh menurut umur',lku:'Lingkar kepala menurut umur',lila:'Lingkar lengan atas menurut umur',waterlow:'Berat badan menurut tinggi (% BB ideal)',bb:'Berat badan menurut usia gestasi',pb:'Panjang badan menurut usia gestasi',lk:'Lingkar kepala menurut usia gestasi'}[x.key]||x.label);
+  if(r.birth){const B=r.birth,sh={bb:'BB',pb:'PB',lk:'LK'},sm={SGA:'KMK',AGA:'SMK',LGA:'BMK'};
+    rows.push({key:'birth',label:'Ukuran lahir (Fenton 2025)',val:B.items.map(x=>x.txt).join(' · '),z:null,p:null,
+      cat:C(B.items.map(x=>sh[x.key]+' '+sm[x.cls]).join(' · '),B.items.some(x=>x.cls==='SGA')?'warn':B.items.some(x=>x.cls==='LGA')?'info':'ok')})}
+  const nameOf=x=>({bbu:'Berat badan menurut umur',tbu:/PB/.test(x.label)?'Panjang badan menurut umur':'Tinggi badan menurut umur',bbtb:/PB/.test(x.label)?'Berat badan menurut panjang badan':'Berat badan menurut tinggi badan',imtu:'Indeks massa tubuh menurut umur',lku:'Lingkar kepala menurut umur',lila:'Lingkar lengan atas menurut umur',frisancho:'LiLA menurut umur (% median Frisancho)',waterlow:'Berat badan menurut tinggi (% BB ideal)',bb:'Berat badan menurut usia gestasi',pb:'Panjang badan menurut usia gestasi',lk:'Lingkar kepala menurut usia gestasi'}[x.key]||x.label);
   y+=2;const bx=M+139,bw=41;fill([242,245,248]);doc.rect(M,y,W,5,'F');lab('Indikator',M+2,y+3.5);lab('Hasil ukur',M+64,y+3.5);lab('Kategori',M+97,y+3.5);
   const zx=z=>bx+(Math.max(-3.5,Math.min(3.5,z))+3.5)/7*bw,zc=z=>zx(Math.max(-3.3,Math.min(3.3,z)));
   [-3,-2,0,2,3].forEach(z=>{font(5.8,false);col(PDFC.mute);T((z>0?'+':'')+z,zx(z),y+3.5,{align:'center'})});
@@ -982,8 +1102,11 @@ async function buildPatientPdf(inp,r){
       fill(tone(x.cat.tone));draw([255,255,255]);doc.setLineWidth(0.45);doc.circle(zc(z),by+bh/2,1.45,'FD')}
     y+=rh});
   // grafik 2x2 (atau 1-2 gambar)
-  const chTop=y+4,chBot=237;
-  const picks=chartPagePicks(r);const imgs=[];for(const p of picks){try{imgs.push(await chartJpeg(p,1400))}catch(e){}}
+  const mac=!!(r.needs&&r.needs.mac),by0=mac?233:241,chBot=by0-4,chTop=y+4;
+  let picks=chartPagePicks(r);const imgs=[];
+  if(r.fris){picks=picks.filter(p=>['tbu','lila'].includes(p.id));try{const cv=await frisCanvas(r.fris,1300);imgs.push({data:cv.toDataURL('image/jpeg',0.88),w:cv.width,h:cv.height,cap:'Tabel Frisancho 1981: LiLA (mm)'})}catch(e){}}
+  for(const p of picks){try{imgs.push(await chartJpeg(p,1400))}catch(e){}}
+  if(r.birth){const bo=birthOp(r);if(bo)try{const j=await chartJpeg({op:bo},1400);j.cap='Fenton 2025: ukuran lahir (KMK / SMK / BMK)';const lastImt=picks.length&&picks[picks.length-1].id==='imtu'&&imgs.length>1;imgs.splice(lastImt?imgs.length-1:imgs.length,0,j);if(imgs.length>4)imgs.length=4}catch(e){}}
   if(imgs.length){
     font(9,true);col(PDFC.ink);T('Grafik pertumbuhan',M,chTop+2.5);
     const top=chTop+5,n=imgs.length,cols=n<=2?n:2,rowsN=n<=2?1:2,gx=4,gy=4,cw=(W-gx*(cols-1))/cols,cap=5.2;
@@ -991,16 +1114,19 @@ async function buildPatientPdf(inp,r){
     const fit=imgs.map(ch=>{const sc=Math.min((cw-3)/ch.w,(availH-cap-1.5)/ch.h);return {iw:ch.w*sc,ih:ch.h*sc}});
     const rhs=[];for(let rI=0;rI<rowsN;rI++){let m=0;for(let c=0;c<cols;c++){const f=fit[rI*cols+c];if(f)m=Math.max(m,f.ih)}rhs.push(m+cap+2)}
     const usedW=n<=2?fit.reduce((a,f)=>a+f.iw+3,0)+gx*(cols-1):W;
-    imgs.forEach((ch,i)=>{const c=i%cols,rI=Math.floor(i/cols),f=fit[i];const cx=M+c*(cw+gx);let cy=top;for(let k=0;k<rI;k++)cy+=rhs[k]+gy;const chh=rhs[rI];
+    imgs.forEach((ch,i)=>{const c=i%cols,rI=Math.floor(i/cols),f=fit[i];const cx=(n===3&&i===2)?M+(W-cw)/2:M+c*(cw+gx);let cy=top;for(let k=0;k<rI;k++)cy+=rhs[k]+gy;const chh=rhs[rI];
       draw(PDFC.line);doc.setLineWidth(0.25);fill([255,255,255]);doc.roundedRect(cx,cy,cw,chh,1.2,1.2,'FD');
       doc.addImage(ch.data,'JPEG',cx+(cw-f.iw)/2,cy+1+((chh-cap-1.5)-f.ih)/2,f.iw,f.ih);
       font(6.6,true);col(PDFC.mute);T(ch.cap,cx+cw/2,cy+chh-1.7,{align:'center',maxWidth:cw-4})})}
   // pita bawah: kebutuhan | anjuran | tanda tangan
-  const by0=241,bb=274,c1=M,c1w=54,c2=M+c1w+5,c2w=76,c3=c2+c2w+5,c3w=M+W-c3;
+  const bb=274,c1=M,c1w=54,c2=M+c1w+5,c2w=76,c3=c2+c2w+5,c3w=M+W-c3;
   font(9,true);col(PDFC.ink);T('Kebutuhan harian',c1,by0+2.5);
   const n=r.needs;let yy=by0+5.2;
-  if(n){const tw=(c1w-3)/2;[['Cairan',n.fl+' ml'],['Kalori',n.kcal+' kkal']].forEach((t,i)=>{const x=c1+i*(tw+3);fill(PDFC.infoBg);doc.roundedRect(x,yy,tw,12.5,1.2,1.2,'F');lab(t[0],x+2.5,yy+4.2);font(10.5,true);col(PDFC.ink);T(t[1],x+2.5,yy+10)});
-    font(6.4,false);col(PDFC.mute);const bn=`Kalori: ${n.f} kkal/kgBB x ${n.ideal?'BB ideal ':'BB '}${fw(n.w)} kg. Cairan: rumus Holliday-Segar. Per hari.`;doc.text(doc.splitTextToSize(pdfTxt(bn),c1w),c1,yy+15.7);}
+  if(n){const tw=(c1w-3)/2,ch=mac?11:12.5;[['Cairan',flTxt(n)],['Kalori',n.kcal+' kkal']].forEach((t,i)=>{const x=c1+i*(tw+3);fill(PDFC.infoBg);doc.roundedRect(x,yy,tw,ch,1.2,1.2,'F');lab(t[0],x+2.5,yy+4.2);col(PDFC.ink);fitT(t[1],x+2.5,yy+ch-2.5,tw-4,10.5,true)});
+    let ny=yy+ch+3.2;
+    if(mac){const mw=(c1w-4)/3;n.mac.forEach((m,i)=>{const x=c1+i*(mw+2);fill(PDFC.okBg);doc.roundedRect(x,yy+ch+1.5,mw,9.5,1.2,1.2,'F');font(5.6,true);col(PDFC.mute);T(m.k.toUpperCase(),x+1.8,yy+ch+4.6);font(8.4,true);col(PDFC.ink);T(f1(m.g)+' g',x+1.8,yy+ch+9.1)});ny=yy+ch+14.4}
+    const bn=(n.method==='schofield'?'Kalori: rumus Schofield (BB dan TB), belum termasuk faktor aktivitas. Cairan: Holliday-Segar.':`Kalori ${n.f} kkal/kgBB x ${n.ideal?'BB ideal ':'BB '}${fw(n.w)} kg. Protein ${fnum(n.prot.f)} g/kgBB = ${f1(n.prot.g)} g. Cairan ${n.flK[0]}-${n.flK[1]} ml/kgBB.`)+(mac?' Makronutrien: protein 15%, lemak 30%, karbohidrat 55% dari kalori.':' Per hari.');
+    font(6.2,false);col(PDFC.mute);doc.text(doc.splitTextToSize(pdfTxt(bn),c1w).slice(0,3),c1,ny)}
   else{font(7.6,false);col(PDFC.mute);doc.text(doc.splitTextToSize('Kebutuhan harian ditentukan dokter menurut kondisi anak.',c1w),c1,yy+4)}
   font(7.8,true);col(PDFC.ink);T('Kontrol berikutnya:',c1,bb-1);draw(PDFC.mute);doc.setLineWidth(0.15);doc.line(c1+27,bb-0.5,c1+c1w,bb-0.5);
   font(9,true);col(PDFC.ink);T('Anjuran',c2,by0+2.5);yy=by0+6.4;font(7.5,false);col(PDFC.ink);
@@ -1025,7 +1151,25 @@ setSex('male');run();
 </script>
 
 <script>
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
+(function(){
+if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+var had=!!navigator.serviceWorker.controller,busy=false;
+var dirty=false;document.addEventListener('input',function(e){if(e.isTrusted)dirty=true},true);
+function idle(){var b=document.getElementById('bb'),o=document.getElementById('out'),d=document.getElementById('dob'),st=document.getElementById('sampleTag');if(st&&!st.hidden&&!dirty)return true;return !(b&&b.value)&&!(d&&d.value)&&!(o&&o.children.length)}
+function banner(){if(document.getElementById('updBar'))return;var d=document.createElement('div');d.id='updBar';d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#0e2a3b;color:#fff;padding:11px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+  d.innerHTML='<span>Versi baru tersedia. Data yang sedang diisi tidak hilang sampai Anda memuat ulang.</span><button type="button" style="background:#62c8ee;color:#0e2a3b;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">Muat ulang</button>';
+  d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
+function apply(){if(busy)return;busy=true;if(idle())location.reload();else banner()}
+navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had){had=true;return}apply()});
+function me(){var m=document.querySelector('meta[name="app-version"]');return m?m.content:''}
+function check(){if(busy||!navigator.onLine)return;
+  fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/name="app-version" content="([^"]+)"/.exec(t);if(m&&me()&&m[1]!==me()){navigator.serviceWorker.getRegistration().then(function(g){if(g)g.update()}).catch(function(){});apply()}}).catch(function(){})}
+window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').then(function(g){g.update()}).catch(function(){})}catch(e){}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+window.addEventListener('online',check);
+setInterval(check,10*60*1000);
+})();
 </script>
 </body>
 </html>
