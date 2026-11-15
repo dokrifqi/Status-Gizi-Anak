@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="app-version" content="73c717eb89">
+<meta name="app-version" content="725771fb90">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <script src="jspdf.min.js"></script>
@@ -703,7 +703,7 @@ function drawOrig(op){
   let s=`<div class="origwrap${zoomed?' zoom':''}" id="origWrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik pertumbuhan dengan titik pasien"><image href="${op.img}.${C.replica?'svg':'webp'}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
   const xT=[],yT=[],lines=[],dots=[];
   const ln=(d,col,dash,w)=>lines.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${(w||1.2)*k}"${dash?` stroke-dasharray="${4*k} ${3*k}"`:''}/>`);
-  const dot=(x,y,col)=>dots.push(`<circle cx="${x}" cy="${y}" r="${3.6*k}" fill="${col}" stroke="#fff" stroke-width="${1.2*k}"/>`);
+  const dot=()=>{};
   const G=op.guide;
   if(G&&C.ycm&&G.ha>=2&&G.ha<=20){
     const X=v=>C.x[0]*v+C.x[1],Yc=v=>C.ycm[0]*v+C.ycm[1],Yk=v=>C.ykg[0]*v+C.ykg[1];
@@ -718,22 +718,10 @@ function drawOrig(op){
   const IG=op.imtGuide;
   if(IG&&C.y&&IG.yrs>=2){const X=v=>C.x[0]*v+C.x[1],Y=v=>C.y[0]*v+C.y[1],xp=X(Math.min(IG.yrs,20)),yt=Y(IG.t);
     ln(`M${L} ${yt}H${xp}`,'var(--mark-guide)',1);dot(xp,yt,'var(--mark-guide)');yT.push({y:yt,t:'Target '+f1(IG.t),c:'var(--mark-guide)'});
-    const wt='IMT/target '+f1(IG.pc)+'%',ww=(wt.length*5.1+12)*k;
-    dots.push(`<rect x="${xp+8*k}" y="${yt-7*k}" width="${ww}" height="${14*k}" rx="${3*k}" fill="var(--mark-guide)"/><text x="${xp+13*k}" y="${yt+3*k}" class="marklab" style="font-size:${9*k}px">${wt}</text>`)}
-  op.pts.forEach(p=>{ln(`M${p.x} ${BT}V${p.y}H${L}`,'var(--mark-line)',0,1.3);if(!xT.some(t=>t.t===p.xl&&Math.abs(t.x-p.x)<1))xT.push({x:p.x,t:p.xl,c:'var(--mark-fill)'});yT.push({y:p.y,t:p.yl,c:'var(--mark-fill)'})});
+}
+  const PC=sex==='male'?'#d90429':'#1565c0';
+  op.pts.forEach(p=>{ln(`M${p.x} ${BT}V${p.y}H${L}`,PC,0,1.6);if(!xT.some(t=>t.t===p.xl&&Math.abs(t.x-p.x)<1))xT.push({x:p.x,t:p.xl,c:'var(--mark-fill)'});yT.push({y:p.y,t:p.yl,c:'var(--mark-fill)'})});
   s+=lines.join('')+dots.join('');
-  op.pts.forEach((p,i)=>{
-    const right=p.x<W*0.7, tw=(p.lab.length*4.6+10)*k, tx=right?p.x+9*k:p.x-9*k-tw, ty=p.y-(i?-6:20)*k;
-    s+=`<circle cx="${p.x}" cy="${p.y}" r="${5*k}" fill="var(--mark-fill)" stroke="var(--mark-ring)" stroke-width="${2.2*k}"/>`;
-    s+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${14*k}" rx="${3*k}" fill="var(--mark-fill)"/><text x="${tx+5*k}" y="${ty+10*k}" class="marklab" style="font-size:${9*k}px">${p.lab}</text>`;
-  });
-  // axis value tags (staggered so they never overlap)
-  const th=13*k,tw=t=>(t.length*4.9+8)*k,rows=[];
-  xT.sort((a,b)=>a.x-b.x).forEach(t=>{const w=tw(t.t),x0=t.x-w/2;let r=0;while(rows[r]!=null&&rows[r]>x0-2*k)r++;rows[r]=x0+w;
-    const y=BT-th-2*k-r*(th+2*k);s+=`<rect x="${x0}" y="${y}" width="${w}" height="${th}" rx="${2.5*k}" fill="${t.c}"/><text x="${x0+4*k}" y="${y+9.3*k}" class="marklab" style="font-size:${8.5*k}px">${t.t}</text>`});
-  const cols=[];
-  yT.sort((a,b)=>a.y-b.y).forEach(t=>{const w=tw(t.t),y0=t.y-th/2;let c=0;while(cols[c]!=null&&cols[c].y>y0-1*k)c++;const x=L+2*k+(cols.slice(0,c).reduce((m,v)=>Math.max(m,v.w),0)+2*k)*c;cols[c]={y:y0+th,w};
-    s+=`<rect x="${x}" y="${y0}" width="${w}" height="${th}" rx="${2.5*k}" fill="${t.c}"/><text x="${x+4*k}" y="${y0+9.3*k}" class="marklab" style="font-size:${8.5*k}px">${t.t}</text>`});
   return s+'</svg></div>';
 }
 // ---- download PNG of the charts with the patient's lines (single or all, ZIP)
@@ -825,7 +813,7 @@ function render(inp,r){
     const useOrig=viewMode==='orig'&&opts.length>0;
     const digiHint=!ch.curve?'':ch.lines==='z'?'Garis: z-score −3 sampai +3 (hijau = median, merah = ±2, hitam = ±3).':'Garis: persentil 3, 5, 10, 25, 50, 75, 85, 90, 95, 97.';
     let hint;
-    if(useOrig)hint=(ORIG[opts[origIdx].img].replica?'Format grafik WHO, digambar ulang dari data LMS resmi WHO (bukan cetakan PDF WHO).':(ORIG[opts[origIdx].img].ykgk?'Grafik resmi Fenton third-generation 2025 (fentongrowth.ca).':ORIG[opts[origIdx].img].yk?'Kurva lingkar kepala Nellhaus (garis tengah = rerata, garis putus-putus = ±2 SD).':`Grafik resmi ${r.mode==='cdc'?'CDC 2000':'WHO Child Growth Standards'}.`))+` Titik hitam bercincin kuning = pasien.${opts[origIdx].guide&&opts[origIdx].guide.ha>=2?' Garis hitam tegas: usia → TB dan BB aktual. Garis oranye putus-putus: TB memotong P50 tinggi di height age (HA), lalu turun ke P50 berat = BB ideal (BBI). Garis ungu: usia saat BB aktual = P50 berat (weight age, WA).':''}${opts[origIdx].out?' <b>Sebagian titik di luar area grafik, ditempel di tepi.</b>':''}`;
+    if(useOrig)hint=(ORIG[opts[origIdx].img].replica?'Format grafik WHO, digambar ulang dari data LMS resmi WHO (bukan cetakan PDF WHO).':(ORIG[opts[origIdx].img].ykgk?'Grafik resmi Fenton third-generation 2025 (fentongrowth.ca).':ORIG[opts[origIdx].img].yk?'Kurva lingkar kepala Nellhaus (garis tengah = rerata, garis putus-putus = ±2 SD).':`Grafik resmi ${r.mode==='cdc'?'CDC 2000':'WHO Child Growth Standards'}.`))+` Garis ${sex==='male'?'merah':'biru'} = ukuran pasien (usia ke BB/TB).${opts[origIdx].guide&&opts[origIdx].guide.ha>=2?' Garis hitam tegas: usia → TB dan BB aktual. Garis oranye putus-putus: TB memotong P50 tinggi di height age (HA), lalu turun ke P50 berat = BB ideal (BBI). Garis ungu: usia saat BB aktual = P50 berat (weight age, WA).':''}${opts[origIdx].out?' <b>Sebagian titik di luar area grafik, ditempel di tepi.</b>':''}`;
     else if(viewMode==='orig')hint=`Grafik asli untuk indikator ini belum tersedia. Ditampilkan kurva digital. ${digiHint}`;
     else hint=digiHint;
     h+=`<div class="panel chart"><div class="chead"><h2>Kurva pertumbuhan</h2><div class="seg mini" role="group" aria-label="Tampilan grafik"><button type="button" data-view="orig" aria-pressed="${viewMode==='orig'}">Grafik asli</button><button type="button" data-view="digi" aria-pressed="${viewMode==='digi'}">Kurva digital</button></div></div>
