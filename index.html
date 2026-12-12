@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="app-version" content="e80e26f8c4">
+<meta name="app-version" content="18cc736092">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <script src="jspdf.min.js"></script>
@@ -207,6 +207,24 @@ table.rek .rk-vals{font-family:var(--f-mono);font-size:.8rem}
 .handout .hint.ok{color:var(--ok);font-weight:600}.handout .hint.err{color:var(--bad);font-weight:600}
 @media (max-width:520px){.handout .hogrid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Tampilan desktop: form di kiri (menempel), hasil di kanan ===== */
+@media (min-width:900px) and (max-width:1099px){.topin,.wrap{max-width:960px}}
+@media (min-width:1100px){
+ .topin,.wrap{max-width:1500px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+ #viewCalc{display:grid;grid-template-columns:410px minmax(0,1fr);gap:22px;align-items:start}
+ #viewCalc[hidden]{display:none}
+ #form{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain}
+ #out{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start;grid-auto-flow:row dense}
+ #out>*{grid-column:1/-1;min-width:0}
+ #out>.chart{grid-column:1;grid-row:span 3}
+ #out>.needctl,#out>.savebar,#out>.handout{grid-column:2}
+ #viewRekap{max-width:1000px;width:100%;margin:0 auto}
+ .mtabs{margin-bottom:0}
+}
+@media (min-width:1700px){
+ .topin,.wrap{max-width:1680px}
+ #viewCalc{grid-template-columns:430px minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -708,7 +726,7 @@ function origOptions(id,r){
   return o;
 }
 function drawOrig(op){
-  const C=ORIG[op.img],W=C.w,H=C.h,k=W/842,B=op.box,L=B[0],BT=B[3];
+  const C=ORIG[op.img],W=C.w,H=C.h,k=W/842,B=op.box,L=B[0],BT=({cj41c021:720.4,cj41c022:720.4,cj41c023:692,cj41c024:692})[op.img]||B[3],RX=C.ycm?499.2:B[2];
   let s=`<div class="origwrap${zoomed?' zoom':''}" id="origWrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik pertumbuhan dengan titik pasien"><image href="${op.img}.${C.replica?'svg':'webp'}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
   const xT=[],yT=[],lines=[],dots=[];
   const ln=(d,col,dash,w)=>lines.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${(w||1.2)*k}"${dash?` stroke-dasharray="${4*k} ${3*k}"`:''}/>`);
@@ -718,10 +736,9 @@ function drawOrig(op){
     const X=v=>C.x[0]*v+C.x[1],Yc=v=>C.ycm[0]*v+C.ycm[1],Yk=v=>C.ykg[0]*v+C.ykg[1];
     const xa=X(G.ha),xp=X(Math.min(G.yrs,20)),yh=Yc(G.h),yi=Yk(G.ibw),yb=Yk(G.bb);
     if(xa>xp)ln(`M${xp} ${yh}H${xa}`,'var(--mark-guide)');
-    ln(`M${xa} ${yh}V${BT}`,'var(--mark-guide)',1); ln(`M${L} ${yi}H${xa}`,'var(--mark-guide)',1);
+    ln(`M${xa} ${yh}V${BT}`,'var(--mark-guide)',1); ln(G.ibw>35?`M${xa} ${yi}H${RX}`:`M${L} ${yi}H${xa}`,'var(--mark-guide)',1);
     dot(xa,yh,'var(--mark-guide)');dot(xa,yi,'var(--mark-guide)');
     xT.push({x:xa,t:'HA '+yAgeTxt(G.ha),c:'var(--mark-guide)'});yT.push({y:yi,t:'BBI '+f1(G.ibw)+' kg',c:'var(--mark-guide)'});
-    if(G.wa>=2&&G.wa<=20){const xw=X(G.wa);if(xw>xp)ln(`M${xp} ${yb}H${xw}`,'var(--mark-guide2)');ln(`M${xw} ${yb}V${BT}`,'var(--mark-guide2)',1);dot(xw,yb,'var(--mark-guide2)');xT.push({x:xw,t:'WA '+yAgeTxt(G.wa),c:'var(--mark-guide2)'})}
     xT.push({x:xa,t:'Waterlow '+f1(G.pc)+'%',c:'var(--mark-guide)'});
   }
   const IG=op.imtGuide;
@@ -729,7 +746,7 @@ function drawOrig(op){
     ln(`M${L} ${yt}H${xp}`,'var(--mark-guide)',1);dot(xp,yt,'var(--mark-guide)');yT.push({y:yt,t:'Target '+f1(IG.t),c:'var(--mark-guide)'});
 }
   const PC=sex==='male'?'#d90429':'#1565c0';
-  op.pts.forEach(p=>{ln(`M${p.x} ${BT}V${p.y}H${L}`,PC,0,1.6);if(!xT.some(t=>t.t===p.xl&&Math.abs(t.x-p.x)<1))xT.push({x:p.x,t:p.xl,c:'var(--mark-fill)'});yT.push({y:p.y,t:p.yl,c:'var(--mark-fill)'})});
+  op.pts.forEach(p=>{const rt=C.ycm&&((p.ax==='ycm'&&p.yv>160)||(p.ax==='ykg'&&p.yv>35));ln(`M${p.x} ${BT}V${p.y}H${rt?RX:L}`,PC,0,1.6);if(!xT.some(t=>t.t===p.xl&&Math.abs(t.x-p.x)<1))xT.push({x:p.x,t:p.xl,c:'var(--mark-fill)'});yT.push({y:p.y,t:p.yl,c:'var(--mark-fill)'})});
   s+=lines.join('')+dots.join('');
   return s+'</svg></div>';
 }

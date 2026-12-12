@@ -1,5 +1,5 @@
 /* Status Gizi Anak by @dokrifqi - service worker (offline; halaman utama network-first agar update otomatis) */
-const CACHE='status-gizi-1e83f8f342';
+const CACHE='status-gizi-555580eeb0';
 const FILES=[
 "./",
 "apple-touch-icon.png",
