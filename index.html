@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="app-version" content="725771fb90">
+<meta name="app-version" content="e80e26f8c4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <script src="jspdf.min.js"></script>
@@ -69,7 +69,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 .f.ga{display:flex;flex-direction:column;gap:3px;font-size:.84rem;font-weight:600}.f.ga small{font-weight:400;color:var(--muted)}
 .birth{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.birth summary{cursor:pointer;font-weight:600;font-size:.84rem}.birth summary small{font-weight:400;color:var(--muted)}.birthrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-top:8px}
 .bcls{border-collapse:collapse;width:100%;max-width:520px;font-size:.84rem}.bcls th,.bcls td{border:1px solid var(--line-strong);padding:7px 8px;text-align:center}.bcls th:first-child,.bcls td:first-child{text-align:left}.bcls td.mk{font-weight:800;font-size:1.05rem}.bcls tr.lga td:first-child{background:var(--info-bg)}.bcls tr.aga td:first-child{background:var(--ok-bg)}.bcls tr.sga td:first-child{background:var(--warn-bg)}.bcls .x{color:var(--bad)}
-.garow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.garow .unit{width:92px}
+.garow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.agerow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ageHint{margin-top:2px}#dobWrap[hidden],#ageWrap[hidden]{display:none!important}.garow .unit{width:92px}
 .chk.edm{align-self:end;padding-bottom:8px;font-size:.82rem}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left;min-height:38px}
 .btns{align-items:center}.btns .hint{flex:1;min-width:140px}
@@ -234,7 +235,14 @@ table.rek .rk-vals{font-family:var(--f-mono);font-size:.8rem}
           <button type="button" id="sxF" aria-pressed="false">Perempuan</button>
         </div>
       </div>
-      <label class="f">Tanggal lahir<input id="dob" type="date"></label>
+      <div class="f full" id="ageModeBox"><span>Usia pasien</span>
+        <div class="seg" role="group" aria-label="Cara mengisi usia"><button type="button" id="amDob" aria-pressed="true">Tanggal lahir</button><button type="button" id="amAge" aria-pressed="false">Tulis usia</button></div>
+      </div>
+      <label class="f" id="dobWrap">Tanggal lahir<input id="dob" type="date"></label>
+      <div class="f full" id="ageWrap" hidden><span>Usia saat pengukuran <small>isi tahun dan/atau bulan</small></span>
+        <div class="agerow"><div class="unit"><input id="ageY" type="text" inputmode="numeric" autocomplete="off" aria-label="Tahun" placeholder="0"><span>tahun</span></div><div class="unit"><input id="ageM" type="text" inputmode="numeric" autocomplete="off" aria-label="Bulan" placeholder="0"><span>bulan</span></div><div class="unit"><input id="ageD" type="text" inputmode="numeric" autocomplete="off" aria-label="Hari" placeholder="0"><span>hari</span></div></div>
+        <small class="hint" id="ageHint"></small>
+      </div>
       <label class="f">Tgl pengukuran<input id="dom" type="date"></label>
       <div class="f full ga">
         <span>Usia gestasi <small>(untuk anak &lt; 3 th)</small></span>
@@ -245,13 +253,13 @@ table.rek .rk-vals{font-family:var(--f-mono);font-size:.8rem}
         </div>
       </div>
       <details class="f full birth" id="birthDet"><summary>Ukuran lahir <small>opsional: klasifikasi SGA/AGA/LGA</small></summary><div class="birthrow">
-        <label class="f">BB lahir<div class="unit"><input id="bbl" type="number" step="1" min="300" max="6500" inputmode="decimal"><span>g</span></div></label>
-        <label class="f">PB lahir<div class="unit"><input id="pbl" type="number" step="0.1" min="20" max="65" inputmode="decimal"><span>cm</span></div></label>
-        <label class="f">LK lahir<div class="unit"><input id="lkl" type="number" step="0.1" min="15" max="45" inputmode="decimal"><span>cm</span></div></label></div></details>
-      <label class="f">Berat badan<div class="unit"><input id="bb" type="number" step="0.01" min="0.3" max="200" inputmode="decimal"><span>kg</span></div></label>
-      <label class="f">PB / TB<div class="unit"><input id="tb" type="number" step="0.1" min="20" max="220" inputmode="decimal"><span>cm</span></div></label>
-      <label class="f"><span>Lingkar kepala <small>opsional</small></span><div class="unit"><input id="lk" type="number" step="0.1" min="15" max="70" inputmode="decimal"><span>cm</span></div></label>
-      <label class="f"><span>LiLA <small>opsional</small></span><div class="unit"><input id="lila" type="number" step="0.1" min="5" max="40" inputmode="decimal"><span>cm</span></div></label>
+        <label class="f">BB lahir<div class="unit"><input id="bbl" type="text" inputmode="decimal" autocomplete="off"><span>g</span></div></label>
+        <label class="f">PB lahir<div class="unit"><input id="pbl" type="text" inputmode="decimal" autocomplete="off"><span>cm</span></div></label>
+        <label class="f">LK lahir<div class="unit"><input id="lkl" type="text" inputmode="decimal" autocomplete="off"><span>cm</span></div></label></div></details>
+      <label class="f">Berat badan<div class="unit"><input id="bb" type="text" inputmode="decimal" autocomplete="off" placeholder="mis. 13,4 atau 13.4"><span>kg</span></div></label>
+      <label class="f">PB / TB<div class="unit"><input id="tb" type="text" inputmode="decimal" autocomplete="off"><span>cm</span></div></label>
+      <label class="f"><span>Lingkar kepala <small>opsional</small></span><div class="unit"><input id="lk" type="text" inputmode="decimal" autocomplete="off"><span>cm</span></div></label>
+      <label class="f"><span>LiLA <small>opsional</small></span><div class="unit"><input id="lila" type="text" inputmode="decimal" autocomplete="off"><span>cm</span></div></label>
       <label class="f">Cara ukur PB/TB
         <select id="cara"><option value="auto">Sesuai usia</option><option value="berbaring">Berbaring</option><option value="berdiri">Berdiri</option></select>
       </label>
@@ -377,7 +385,8 @@ function markUnrel(rows,FR,inp){rows.forEach(r=>{if(['bbu','bbtb','imtu','waterl
 // ---------- age ----------
 function daysBetween(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)}
 function fmtAge(days){if(days<0)return '—';if(days<31)return days+' hari';
-  const y=Math.floor(days/365.25),m=Math.floor((days-y*365.25)/30.4375),d=Math.round(days-y*365.25-m*30.4375);
+  let y=Math.floor(days/365.25),m=Math.floor((days-y*365.25)/30.4375),d=Math.round(days-y*365.25-m*30.4375);
+  if(d>=30){m++;d=0}if(m>=12){y++;m=0}
   return [y?y+' th':'',m?m+' bl':'',(!y&&d)?d+' hr':''].filter(Boolean).join(' ')}
 const f1=x=>x.toFixed(1).replace('.',','), f2=x=>x.toFixed(2).replace('.',','), fz=z=>(z>=0?'+':'−')+Math.abs(z).toFixed(2).replace('.',',');
 function fp(p){if(p<0.1)return '<0,1';if(p>99.9)return '>99,9';return p<10||p>90?p.toFixed(1).replace('.',','):Math.round(p)+''}
@@ -782,8 +791,21 @@ function centerOnPoint(){const w=$('origWrap');if(!w||!last)return;const svg=w.q
 function setSex(s){sex=s;document.body.classList.toggle('female',s==='female');$('sxM').setAttribute('aria-pressed',s==='male');$('sxF').setAttribute('aria-pressed',s==='female')}
 $('sxM').onclick=()=>{setSex('male');run()};$('sxF').onclick=()=>{setSex('female');run()};
 document.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{$('gaW').value=b.dataset.ga;$('gaD').value=0;run()});
-const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>0?v:null};
+const num=id=>{const v=parseFloat(String($(id).value).trim().replace(',','.'));return isFinite(v)&&v>0?v:null};
+// ---- isi usia langsung (tahun/bulan/hari) sebagai pengganti tanggal lahir
+let ageMode=false;
+const ageInt=id=>{const v=parseInt(String($(id).value).replace(/[^\d]/g,''),10);return isFinite(v)?v:0};
+function dobFromAge(domStr,y,m,d){const p=domStr.split('-').map(Number),t=p[0]*12+(p[1]-1)-(y*12+m),yy=Math.floor(t/12),mm=((t%12)+12)%12,dim=new Date(yy,mm+1,0).getDate(),dt=new Date(yy,mm,Math.min(p[2],dim));dt.setDate(dt.getDate()-d);return iso(dt)}
+function syncDob(){if(!ageMode)return;const hint=$('ageHint'),dom=$('dom').value,y=ageInt('ageY'),m=ageInt('ageM'),d=ageInt('ageD');
+  if(!dom||(!y&&!m&&!d)){$('dob').value='';hint.textContent='';return}
+  const s=dobFromAge(dom,y,m,d);$('dob').value=s;hint.textContent='Perkiraan tanggal lahir: '+new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function setAgeMode(on,save){ageMode=!!on;$('amDob').setAttribute('aria-pressed',String(!ageMode));$('amAge').setAttribute('aria-pressed',String(ageMode));$('dobWrap').hidden=ageMode;$('ageWrap').hidden=!ageMode;
+  if(ageMode)syncDob();else $('ageHint').textContent='';if(save){try{localStorage.setItem('giziAgeMode',ageMode?'1':'0')}catch(x){}}}
+$('amDob').onclick=()=>setAgeMode(false,true);$('amAge').onclick=()=>setAgeMode(true,true);
+['ageY','ageM','ageD','dom'].forEach(i=>$(i).addEventListener('input',syncDob));
+try{if(localStorage.getItem('giziAgeMode')==='1')setAgeMode(true)}catch(x){}
 function readInput(){
+  if(ageMode){if(!ageInt('ageY')&&!ageInt('ageM')&&!ageInt('ageD'))throw 'Isi usia (tahun dan/atau bulan).';if(!$('dom').value)throw 'Isi tanggal pengukuran.';syncDob()}
   const dob=$('dob').value,dom=$('dom').value;if(!dob||!dom)throw 'Isi tanggal lahir dan tanggal pengukuran.';
   const gaW=parseInt($('gaW').value,10),gaD=parseInt($('gaD').value||'0',10);
   if(!(gaW>=22&&gaW<=44))throw 'Usia gestasi harus 22–44 minggu.';
@@ -883,7 +905,7 @@ function summaryText(inp,r){
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function run(){try{$('err').textContent='';const inp=readInput();last=evaluate(inp);render(inp,last)}catch(e){$('err').textContent=typeof e==='string'?e:('Terjadi kesalahan: '+e.message);$('out').innerHTML=''}}
 $('form').addEventListener('submit',e=>{e.preventDefault();$('sampleTag').hidden=true;run()});
-$('reset').onclick=()=>{['nama','bb','tb','lk','lila','dob','bbl','pbl','lkl'].forEach(i=>$(i).value='');$('gaW').value=40;$('gaD').value=0;$('edema').checked=false;$('organo').checked=false;$('cara').value='auto';$('dom').value=iso(new Date());$('out').innerHTML='';$('sampleTag').hidden=true};
+$('reset').onclick=()=>{['nama','bb','tb','lk','lila','dob','bbl','pbl','lkl','ageY','ageM','ageD'].forEach(i=>$(i).value='');$('ageHint').textContent='';$('gaW').value=40;$('gaD').value=0;$('edema').checked=false;$('organo').checked=false;$('cara').value='auto';$('dom').value=iso(new Date());$('out').innerHTML='';$('sampleTag').hidden=true};
 
 // ---------- Rekap hasil: penyimpanan (db pribadi per akun; cadangan localStorage) ----------
 const Store={mode:'local',coll:null,items:[],listeners:[],loaded:false,
@@ -960,7 +982,7 @@ function renderRekap(){
     const del=tr.querySelector('[data-a=del]');let t=null;
     del.onclick=async()=>{if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='Yakin hapus?';t=setTimeout(()=>{del.classList.remove('arm');del.textContent='Hapus'},3000);return}
       clearTimeout(t);del.disabled=true;try{await Store.remove(id)}catch(e){del.disabled=false;del.textContent='Gagal'}}})}
-function openRec(rec){
+function openRec(rec){setAgeMode(false);
   setSex(rec.sex);$('nama').value=rec.nama;$('dob').value=rec.dob;$('dom').value=rec.dom;$('gaW').value=rec.gaW;$('gaD').value=rec.gaD;
   $('bb').value=rec.bb!=null?rec.bb:'';$('tb').value=rec.tb!=null?rec.tb:'';$('lk').value=rec.lk!=null?rec.lk:'';$('lila').value=rec.lila!=null?rec.lila:'';
   $('bbl').value=rec.bbl!=null?rec.bbl:'';$('pbl').value=rec.pbl!=null?rec.pbl:'';$('lkl').value=rec.lkl!=null?rec.lkl:'';if(rec.bbl||rec.pbl||rec.lkl)$('birthDet').open=true;$('cara').value=rec.cara||'auto';$('edema').checked=!!rec.edema;$('organo').checked=!!rec.organo;$('sampleTag').hidden=true;noteFor=null;showView('calc');run()}
